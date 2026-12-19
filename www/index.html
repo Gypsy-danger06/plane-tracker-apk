@@ -110,7 +110,7 @@
       outline: none;
     }
     .watchlist-row input.airport-input {
-      max-width: 105px;
+      max-width: 115px;
       flex: none;
     }
     .small-btn {
@@ -294,7 +294,7 @@
     <div class="mode-switch">
       <button class="mode-btn active" id="modeReg" type="button">Immat.</button>
       <button class="mode-btn" id="modeType" type="button">Modèle</button>
-      <button class="mode-btn" id="modeList" type="button">Liste & Alerte</button>
+      <button class="mode-btn" id="modeList" type="button">Liste &amp; Alerte</button>
     </div>
 
     <div class="search-bar" id="singleSearchBar">
@@ -374,7 +374,7 @@
     const STORAGE_REGS = 'pt_watchlist_regs_v1';
     const STORAGE_AIRPORT = 'pt_target_airport_v1';
 
-    let searchMode = 'reg'; // 'reg' | 'type' | 'list'
+    let searchMode = 'reg';
     let currentQuery = '';
     let watchlist = JSON.parse(localStorage.getItem(STORAGE_REGS) || '["F-HBNA"]');
     let targetAirport = localStorage.getItem(STORAGE_AIRPORT) || '';
@@ -411,9 +411,23 @@
 
     targetAirportInput.value = targetAirport;
 
+    async function syncNativeWatchConfig(startService = false) {
+      const bridge = window.Capacitor?.Plugins?.PrefsBridge;
+      if (bridge && bridge.saveWatchConfig) {
+        try {
+          await bridge.saveWatchConfig({
+            regs: JSON.stringify(watchlist),
+            airport: targetAirport || '',
+            startService: Boolean(startService && targetAirport)
+          });
+        } catch (_) {}
+      }
+    }
+
     function saveWatchlist() {
       localStorage.setItem(STORAGE_REGS, JSON.stringify(watchlist));
       renderChips();
+      syncNativeWatchConfig(Boolean(targetAirport));
     }
 
     function renderChips() {
@@ -430,6 +444,9 @@
       });
     }
     renderChips();
+    if (targetAirport) {
+      syncNativeWatchConfig(true);
+    }
 
     function showToast(text, duration = 3500) {
       if (toastTimer) clearTimeout(toastTimer);
@@ -512,7 +529,8 @@
         } catch (_) {}
       }
 
-      showToast(code ? `Alerte active sur ${code}` : 'Alerte désactivée', 3000);
+      await syncNativeWatchConfig(Boolean(code));
+      showToast(code ? `Alerte arrière-plan active sur ${code}` : 'Alerte désactivée', 3000);
       startListTracking(false);
     });
 
@@ -546,12 +564,11 @@
       }
     }
 
-    // Silhouette SVG simplifiée selon la catégorie et le nombre de moteurs
     function getAircraftCategory(typeCode) {
       const t = (typeCode || '').toUpperCase();
-      if (/^(A38|B74|AN12|AN22)/.test(t)) return 'quad'; // 4 réacteurs / gros porteur
-      if (/^(A33|A34|A35|B76|B77|B78|MD11|IL96)/.test(t)) return 'wide_twin'; // long-courrier
-      if (/^(A31|A32|B71|B72|B73|B38|B39|E17|E19|CRJ|AT7|AT4)/.test(t)) return 'narrow'; // moyen-courrier
+      if (/^(A38|B74|AN12|AN22)/.test(t)) return 'quad';
+      if (/^(A33|A34|A35|B76|B77|B78|MD11|IL96)/.test(t)) return 'wide_twin';
+      if (/^(A31|A32|B71|B72|B73|B38|B39|E17|E19|CRJ|AT7|AT4)/.test(t)) return 'narrow';
       return 'light';
     }
 
@@ -560,10 +577,10 @@
       const normTrack = Number.isFinite(Number(trackDeg)) ? (((Number(trackDeg) % 360) + 360) % 360) : 0;
 
       const dims = {
-        quad: { size: 34, fill: '#38bdf8', span: 28, len: 28, engines4: true },
-        wide_twin: { size: 30, fill: '#60a5fa', span: 24, len: 25, engines4: false },
-        narrow: { size: 25, fill: '#93c5fd', span: 20, len: 21, engines4: false },
-        light: { size: 20, fill: '#cbd5e1', span: 16, len: 16, engines4: false }
+        quad: { size: 34, fill: '#38bdf8', engines4: true },
+        wide_twin: { size: 30, fill: '#60a5fa', engines4: false },
+        narrow: { size: 25, fill: '#93c5fd', engines4: false },
+        light: { size: 20, fill: '#cbd5e1', engines4: false }
       }[cat];
 
       const { size, fill, engines4 } = dims;
@@ -687,7 +704,6 @@
         } catch (_) {}
       }
 
-      // Repli Wikimedia Commons par modèle ou immatriculation
       const wikiTerm = typeCode || reg;
       if (wikiTerm) {
         try {
@@ -702,7 +718,6 @@
         } catch (_) {}
       }
 
-      // Visuel de secours toujours disponible
       setPhotoContent(buildFallbackAircraftSvgDataUrl(reg, typeCode), reg || typeCode, 'Schéma simplifié');
     }
 
@@ -789,7 +804,6 @@
       markersLayer.clearLayers();
       if (!list.length) return;
 
-      // Filtrer sur la zone visible de la carte (sauf recherche d'une seule immatriculation)
       let candidates = list;
       if (searchMode !== 'reg') {
         const bounds = map.getBounds().pad(0.15);
@@ -797,7 +811,6 @@
         candidates = inView.length > 0 ? inView : list;
       }
 
-      // Plafond à 90 avions pour garder la carte fluide sur mobile
       const displayed = candidates.slice(0, 90);
 
       displayed.forEach(ac => {
@@ -896,7 +909,6 @@
       refreshTimer = setInterval(performListSearch, 25000);
     }
 
-    // Recalculer automatiquement les avions visibles quand l'utilisateur déplace ou zoome la carte
     map.on('moveend', () => {
       if (lastFetchedList.length > 0 && searchMode !== 'reg') {
         renderMarkersOnCurrentViewport(lastFetchedList, false);

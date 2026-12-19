@@ -196,7 +196,15 @@
     }
     .airport { flex: 1; }
     .airport-code { font-size: 18px; font-weight: 800; color: #f8fafc; }
-    .airport-city { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; margin: 0 auto; }
+    .airport-city {
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 110px;
+      margin: 0 auto;
+    }
     .route-arrow { font-size: 18px; color: #60a5fa; padding: 0 8px; }
 
     .grid {
@@ -284,10 +292,11 @@
 
     const markersLayer = L.layerGroup().addTo(map);
 
-    let searchMode = 'reg'; // 'reg' | 'type'
+    let searchMode = 'reg';
     let currentQuery = '';
     let refreshTimer = null;
     let toastTimer = null;
+    let isSearching = false;
 
     const API_BASES = [
       'https://api.adsb.lol/v2',
@@ -353,21 +362,39 @@
 
     modeRegBtn.addEventListener('click', () => switchMode('reg'));
     modeTypeBtn.addEventListener('click', () => switchMode('type'));
+    closeCard.addEventListener('click', () => infoCard.classList.remove('visible'));
 
-    closeCard.addEventListener('click', () => {
-      infoCard.classList.remove('visible');
-    });
+    function getNativeHttpPlugin() {
+      const cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.CapacitorHttp) {
+        return cap.Plugins.CapacitorHttp;
+      }
+      return null;
+    }
 
-    async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
+    async function requestJson(url, timeoutMs = 10000) {
+      const nativeHttp = getNativeHttpPlugin();
+      if (nativeHttp) {
+        const resp = await nativeHttp.get({
+          url,
+          connectTimeout: timeoutMs,
+          readTimeout: timeoutMs
+        });
+        if (!resp || resp.status < 200 || resp.status >= 300) {
+          throw new Error('HTTP ' + (resp ? resp.status : 'inconnu'));
+        }
+        if (typeof resp.data === 'string') {
+          return JSON.parse(resp.data);
+        }
+        return resp.data;
+      }
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(url, {
-          signal: controller.signal,
-          headers: { 'Accept': 'application/json' }
-        });
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error('HTTP ' + res.status);
         }
         return await res.json();
       } finally {
@@ -376,15 +403,19 @@
     }
 
     async function fetchWithFallback(path) {
-      let lastError = null;
+      const errors = [];
       for (const base of API_BASES) {
         try {
-          return await fetchJsonWithTimeout(`${base}${path}`, 8000);
+          const data = await requestJson(base + path, 10000);
+          if (data && Array.isArray(data.ac)) {
+            return data;
+          }
+          errors.push(base + ' (réponse inattendue)');
         } catch (err) {
-          lastError = err;
+          errors.push(base + ' (' + (err && err.message ? err.message : 'erreur') + ')');
         }
       }
-      throw lastError || new Error('Aucune API disponible');
+      throw new Error(errors.join(' | '));
     }
 
     async function loadAircraftPhoto(ac) {
@@ -393,12 +424,12 @@
       const hex = (ac.hex || '').trim().toLowerCase();
 
       const urls = [];
-      if (reg) urls.push(`https://api.planespotters.net/pub/photos/reg/${encodeURIComponent(reg)}`);
-      if (hex) urls.push(`https://api.planespotters.net/pub/photos/hex/${encodeURIComponent(hex)}`);
+      if (reg) urls.push('https://api.planespotters.net/pub/photos/reg/' + encodeURIComponent(reg));
+      if (hex) urls.push('https://api.planespotters.net/pub/photos/hex/' + encodeURIComponent(hex));
 
       for (const url of urls) {
         try {
-          const data = await fetchJsonWithTimeout(url, 7000);
+          const data = await requestJson(url, 8000);
           if (data && Array.isArray(data.photos) && data.photos.length > 0) {
             const p = data.photos[0];
             const src = p.thumbnail_large?.src || p.thumbnail?.src;
@@ -412,7 +443,7 @@
 
               const credit = document.createElement('div');
               credit.className = 'photo-credit';
-              credit.textContent = p.photographer ? `© ${p.photographer}` : 'Planespotters';
+              credit.textContent = p.photographer ? '© ' + p.photographer : 'Planespotters';
               photoBox.appendChild(credit);
               return;
             }
@@ -428,7 +459,7 @@
       if (!clean || clean === '-') return;
 
       try {
-        const data = await fetchJsonWithTimeout(`https://api.adsbdb.com/v0/callsign/${encodeURIComponent(clean)}`, 7000);
+        const data = await requestJson('https://api.adsbdb.com/v0/callsign/' + encodeURIComponent(clean), 8000);
         const route = data?.response?.flightroute;
         if (route && route.origin && route.destination) {
           document.getElementById('origCode').textContent = route.origin.iata_code || route.origin.icao_code || '---';
@@ -443,11 +474,12 @@
     function showAircraftDetails(ac) {
       const reg = (ac.r || ac.hex || 'Inconnu').toUpperCase();
       const flight = (ac.flight || '-').trim();
-      const track = ac.track || 0;
+      const rawTrack = Number(ac.track);
+      const track = Number.isFinite(rawTrack) ? ((rawTrack % 360) + 360) % 360 : 0;
       const isGround = ac.alt_baro === 'ground';
-      const altFt = isGround ? 0 : (ac.alt_baro ?? ac.alt_geom ?? 0);
+      const altFt = isGround ? 0 : (typeof ac.alt_baro === 'number' ? ac.alt_baro : (typeof ac.alt_geom === 'number' ? ac.alt_geom : 0));
       const altM = Math.round(altFt * 0.3048);
-      const speedKts = ac.gs ?? 0;
+      const speedKts = typeof ac.gs === 'number' ? ac.gs : 0;
       const speedKmh = Math.round(speedKts * 1.852);
 
       infoCard.classList.add('visible');
@@ -474,7 +506,7 @@
     function showError(title, msg) {
       infoCard.classList.add('visible');
       regTitle.textContent = title;
-      statusBadge.textContent = 'Erreur';
+      statusBadge.textContent = 'Info';
       statusBadge.classList.add('error');
       setPhotoPlaceholder('Aucune image');
       routeBox.style.display = 'none';
@@ -486,8 +518,9 @@
 
     async function performSearch(centerMap = true) {
       const q = currentQuery.trim().toUpperCase();
-      if (!q) return;
+      if (!q || isSearching) return;
 
+      isSearching = true;
       showToast(searchMode === 'reg' ? `Recherche de ${q}...` : `Chargement des ${q}...`, 0);
 
       try {
@@ -501,10 +534,10 @@
         markersLayer.clearLayers();
 
         if (list.length === 0) {
-          showToast('Aucun résultat', 2500);
+          showToast('Aucun résultat (total: 0)', 3000);
           showError(q, searchMode === 'reg'
-            ? "Aucun signal ADS-B trouvé pour cet avion actuellement (au sol, éteint ou hors couverture)."
-            : `Aucun avion de type ${q} détecté en vol actuellement.`
+            ? "L'API a répondu sans erreur mais avec 0 position active pour cet avion (au sol, transpondeur coupé ou hors couverture)."
+            : `Aucun avion de type ${q} avec position active détecté pour l'instant.`
           );
           return;
         }
@@ -513,7 +546,8 @@
         const bounds = [];
 
         displayed.forEach(ac => {
-          const track = ac.track || 0;
+          const rawTrack = Number(ac.track);
+          const track = Number.isFinite(rawTrack) ? ((rawTrack % 360) + 360) % 360 : 0;
           const icon = L.divIcon({
             className: 'plane-marker',
             html: `<div style="transform: rotate(${track - 45}deg);">✈️</div>`,
@@ -537,8 +571,10 @@
 
         showToast(`${displayed.length} avion(s) affiché(s)${list.length > 200 ? ' (sur ' + list.length + ')' : ''}`, 4000);
       } catch (err) {
-        showToast('Échec réseau', 3000);
-        showError(q, "Impossible de joindre les serveurs de suivi (adsb.lol / adsb.fi / airplanes.live). Vérifie ta connexion, un VPN ou un DNS privé.");
+        showToast('Erreur réseau', 3000);
+        showError(q, 'Détail technique : ' + (err && err.message ? err.message : 'Erreur inconnue'));
+      } finally {
+        isSearching = false;
       }
     }
 

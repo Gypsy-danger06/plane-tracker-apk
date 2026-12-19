@@ -18,13 +18,13 @@
 
     .top-panel {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 12px;
       right: 12px;
       z-index: 1000;
       background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(10px);
-      padding: 10px;
+      padding: 9px;
       border-radius: 16px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
       border: 1px solid rgba(148, 163, 184, 0.25);
@@ -45,12 +45,11 @@
       border: none;
       background: transparent;
       color: #94a3b8;
-      padding: 7px 10px;
+      padding: 7px 6px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
     }
     .mode-btn.active {
       background: #3b82f6;
@@ -66,9 +65,9 @@
       border: 1px solid #334155;
       background: #1e293b;
       color: #fff;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 14px;
       text-transform: uppercase;
       outline: none;
     }
@@ -77,25 +76,83 @@
       background: #3b82f6;
       color: white;
       border: none;
-      padding: 0 16px;
+      padding: 0 14px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
-    .search-bar button:active { background: #2563eb; }
+
+    .watchlist-box {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: #1e293b;
+      padding: 9px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .watchlist-box.visible { display: flex; }
+    .watchlist-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .watchlist-row input {
+      flex: 1;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .watchlist-row input.airport-input {
+      max-width: 105px;
+      flex: none;
+    }
+    .small-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .small-btn.secondary { background: #334155; }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .reg-chip {
+      background: #0f172a;
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
 
     .status-toast {
       position: fixed;
-      top: 122px;
+      top: 124px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 1000;
       background: rgba(15, 23, 42, 0.92);
       color: #e2e8f0;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       border: 1px solid rgba(148, 163, 184, 0.25);
       display: none;
       white-space: nowrap;
@@ -107,55 +164,59 @@
 
     .info-card {
       position: fixed;
-      bottom: 14px;
+      bottom: 12px;
       left: 12px;
       right: 12px;
       z-index: 1000;
       background: rgba(15, 23, 42, 0.96);
       backdrop-filter: blur(10px);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 10px 14px;
       border: 1px solid rgba(148, 163, 184, 0.25);
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
       display: none;
-      max-height: 55vh;
+      max-height: 56vh;
       overflow-y: auto;
     }
     .info-card.visible { display: block; }
+    .info-card.minimized .info-body { display: none; }
 
     .info-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      cursor: pointer;
+      user-select: none;
     }
-    .reg-title { font-size: 20px; font-weight: 700; color: #60a5fa; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .reg-title { font-size: 17px; font-weight: 700; color: #60a5fa; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
     .status-badge {
-      font-size: 12px;
-      padding: 4px 9px;
+      font-size: 11px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: #166534;
       color: #bbf7d0;
       font-weight: 600;
     }
     .status-badge.error { background: #7f1d1d; color: #fecaca; }
-    .close-btn {
+    .icon-btn {
       background: #334155;
       color: #e2e8f0;
       border: none;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      font-size: 16px;
-      line-height: 28px;
+      font-size: 14px;
+      line-height: 26px;
       text-align: center;
       cursor: pointer;
     }
 
+    .info-body { margin-top: 10px; }
+
     .photo-box {
       width: 100%;
-      height: 150px;
+      height: 145px;
       border-radius: 12px;
       overflow: hidden;
       background: #1e293b;
@@ -164,8 +225,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #64748b;
-      font-size: 13px;
+      color: #94a3b8;
+      font-size: 12px;
     }
     .photo-box img {
       width: 100%;
@@ -189,13 +250,13 @@
       align-items: center;
       justify-content: space-between;
       background: #1e293b;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 12px;
       margin-bottom: 10px;
       text-align: center;
     }
     .airport { flex: 1; }
-    .airport-code { font-size: 18px; font-weight: 800; color: #f8fafc; }
+    .airport-code { font-size: 17px; font-weight: 800; color: #f8fafc; }
     .airport-city {
       font-size: 11px;
       color: #94a3b8;
@@ -205,24 +266,24 @@
       max-width: 110px;
       margin: 0 auto;
     }
-    .route-arrow { font-size: 18px; color: #60a5fa; padding: 0 8px; }
+    .route-arrow { font-size: 17px; color: #60a5fa; padding: 0 8px; }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      font-size: 13px;
+      gap: 7px;
+      font-size: 12px;
     }
-    .stat { background: #1e293b; padding: 8px 10px; border-radius: 8px; }
-    .stat-label { color: #94a3b8; font-size: 11px; margin-bottom: 2px; }
-    .stat-value { font-weight: 600; font-size: 14px; }
-    .auto-note { font-size: 11px; color: #94a3b8; margin-top: 8px; text-align: right; }
+    .stat { background: #1e293b; padding: 7px 9px; border-radius: 8px; }
+    .stat-label { color: #94a3b8; font-size: 10px; margin-bottom: 2px; }
+    .stat-value { font-weight: 600; font-size: 13px; }
+    .auto-note { font-size: 10px; color: #94a3b8; margin-top: 7px; text-align: right; }
 
-    .plane-marker {
-      font-size: 26px;
-      line-height: 26px;
-      text-align: center;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65));
+    .aircraft-icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65));
       cursor: pointer;
     }
   </style>
@@ -231,58 +292,76 @@
 
   <div class="top-panel">
     <div class="mode-switch">
-      <button class="mode-btn active" id="modeReg" type="button">Immatriculation</button>
-      <button class="mode-btn" id="modeType" type="button">Modèle (Type)</button>
+      <button class="mode-btn active" id="modeReg" type="button">Immat.</button>
+      <button class="mode-btn" id="modeType" type="button">Modèle</button>
+      <button class="mode-btn" id="modeList" type="button">Liste & Alerte</button>
     </div>
-    <div class="search-bar">
+
+    <div class="search-bar" id="singleSearchBar">
       <input id="searchInput" type="text" placeholder="Ex : F-HBNA" autocomplete="off" />
       <button id="searchBtn" type="button">Chercher</button>
+    </div>
+
+    <div class="watchlist-box" id="watchlistBox">
+      <div class="watchlist-row">
+        <input id="newRegInput" type="text" placeholder="Ajouter immat. (ex: F-HBNA)" autocomplete="off" />
+        <button class="small-btn" id="addRegBtn" type="button">+</button>
+        <button class="small-btn secondary" id="showListBtn" type="button">Afficher</button>
+      </div>
+      <div class="chip-list" id="chipList"></div>
+      <div class="watchlist-row">
+        <input id="targetAirportInput" class="airport-input" type="text" placeholder="Aéroport (ex: NCE)" maxlength="4" autocomplete="off" />
+        <button class="small-btn" id="enableAlertBtn" type="button" style="flex:1;">Alerte atterrissage</button>
+      </div>
     </div>
   </div>
 
   <div id="statusToast" class="status-toast"></div>
   <div id="map"></div>
 
-  <div id="infoCard" class="info-card">
-    <div class="info-header">
+  <div id="infoCard" class="info-card minimized">
+    <div class="info-header" id="infoHeader">
       <div class="reg-title" id="regTitle">-</div>
       <div class="header-actions">
         <div class="status-badge" id="statusBadge">En vol</div>
-        <button class="close-btn" id="closeCard" type="button" title="Fermer">×</button>
+        <button class="icon-btn" id="toggleExpandBtn" type="button" title="Agrandir/Réduire">▲</button>
+        <button class="icon-btn" id="closeCardBtn" type="button" title="Fermer">×</button>
       </div>
     </div>
 
-    <div class="photo-box" id="photoBox">
-      <span>Chargement de la photo...</span>
-    </div>
-
-    <div class="route-box" id="routeBox" style="display:none;">
-      <div class="airport">
-        <div class="airport-code" id="origCode">---</div>
-        <div class="airport-city" id="origCity">Origine</div>
+    <div class="info-body">
+      <div class="photo-box" id="photoBox">
+        <span>Chargement de la photo...</span>
       </div>
-      <div class="route-arrow">✈︎</div>
-      <div class="airport">
-        <div class="airport-code" id="destCode">---</div>
-        <div class="airport-city" id="destCity">Destination</div>
-      </div>
-    </div>
 
-    <div id="detailsGrid" class="grid">
-      <div class="stat"><div class="stat-label">Indicatif / Vol</div><div class="stat-value" id="valFlight">-</div></div>
-      <div class="stat"><div class="stat-label">Modèle / Type</div><div class="stat-value" id="valType">-</div></div>
-      <div class="stat"><div class="stat-label">Altitude</div><div class="stat-value" id="valAlt">-</div></div>
-      <div class="stat"><div class="stat-label">Vitesse</div><div class="stat-value" id="valSpeed">-</div></div>
-      <div class="stat"><div class="stat-label">Cap</div><div class="stat-value" id="valHeading">-</div></div>
-      <div class="stat"><div class="stat-label">Position</div><div class="stat-value" id="valCoords">-</div></div>
+      <div class="route-box" id="routeBox" style="display:none;">
+        <div class="airport">
+          <div class="airport-code" id="origCode">---</div>
+          <div class="airport-city" id="origCity">Origine</div>
+        </div>
+        <div class="route-arrow">✈︎</div>
+        <div class="airport">
+          <div class="airport-code" id="destCode">---</div>
+          <div class="airport-city" id="destCity">Destination</div>
+        </div>
+      </div>
+
+      <div id="detailsGrid" class="grid">
+        <div class="stat"><div class="stat-label">Indicatif / Vol</div><div class="stat-value" id="valFlight">-</div></div>
+        <div class="stat"><div class="stat-label">Modèle / Type</div><div class="stat-value" id="valType">-</div></div>
+        <div class="stat"><div class="stat-label">Altitude</div><div class="stat-value" id="valAlt">-</div></div>
+        <div class="stat"><div class="stat-label">Vitesse</div><div class="stat-value" id="valSpeed">-</div></div>
+        <div class="stat"><div class="stat-label">Cap</div><div class="stat-value" id="valHeading">-</div></div>
+        <div class="stat"><div class="stat-label">Position</div><div class="stat-value" id="valCoords">-</div></div>
+      </div>
+      <div id="messageBox" style="display:none; font-size:13px; color:#fca5a5; margin-top:6px;"></div>
+      <div class="auto-note" id="lastUpdate"></div>
     </div>
-    <div id="messageBox" style="display:none; font-size:14px; color:#fca5a5; margin-top:6px;"></div>
-    <div class="auto-note" id="lastUpdate"></div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const map = L.map('map', { zoomControl: false }).setView([46.6, 2.2], 5);
+    const map = L.map('map', { zoomControl: false }).setView([43.7, 7.25], 6);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -292,11 +371,18 @@
 
     const markersLayer = L.layerGroup().addTo(map);
 
-    let searchMode = 'reg';
+    const STORAGE_REGS = 'pt_watchlist_regs_v1';
+    const STORAGE_AIRPORT = 'pt_target_airport_v1';
+
+    let searchMode = 'reg'; // 'reg' | 'type' | 'list'
     let currentQuery = '';
+    let watchlist = JSON.parse(localStorage.getItem(STORAGE_REGS) || '["F-HBNA"]');
+    let targetAirport = localStorage.getItem(STORAGE_AIRPORT) || '';
+    let notifiedFlights = new Set();
     let refreshTimer = null;
     let toastTimer = null;
     let isSearching = false;
+    let lastFetchedList = [];
 
     const API_BASES = [
       'https://api.adsb.lol/v2',
@@ -306,40 +392,67 @@
 
     const modeRegBtn = document.getElementById('modeReg');
     const modeTypeBtn = document.getElementById('modeType');
+    const modeListBtn = document.getElementById('modeList');
+    const singleSearchBar = document.getElementById('singleSearchBar');
+    const watchlistBox = document.getElementById('watchlistBox');
     const searchInput = document.getElementById('searchInput');
     const searchBtn = document.getElementById('searchBtn');
+    const newRegInput = document.getElementById('newRegInput');
+    const addRegBtn = document.getElementById('addRegBtn');
+    const showListBtn = document.getElementById('showListBtn');
+    const chipList = document.getElementById('chipList');
+    const targetAirportInput = document.getElementById('targetAirportInput');
+    const enableAlertBtn = document.getElementById('enableAlertBtn');
     const statusToast = document.getElementById('statusToast');
     const infoCard = document.getElementById('infoCard');
-    const closeCard = document.getElementById('closeCard');
-    const regTitle = document.getElementById('regTitle');
-    const statusBadge = document.getElementById('statusBadge');
-    const photoBox = document.getElementById('photoBox');
-    const routeBox = document.getElementById('routeBox');
-    const detailsGrid = document.getElementById('detailsGrid');
-    const messageBox = document.getElementById('messageBox');
-    const lastUpdate = document.getElementById('lastUpdate');
+    const infoHeader = document.getElementById('infoHeader');
+    const toggleExpandBtn = document.getElementById('toggleExpandBtn');
+    const closeCardBtn = document.getElementById('closeCardBtn');
 
-    function setPhotoPlaceholder(text) {
-      photoBox.innerHTML = '';
-      const span = document.createElement('span');
-      span.textContent = text;
-      photoBox.appendChild(span);
+    targetAirportInput.value = targetAirport;
+
+    function saveWatchlist() {
+      localStorage.setItem(STORAGE_REGS, JSON.stringify(watchlist));
+      renderChips();
     }
 
-    function showToast(text, duration = 4000) {
-      if (toastTimer) {
-        clearTimeout(toastTimer);
-        toastTimer = null;
-      }
+    function renderChips() {
+      chipList.innerHTML = '';
+      watchlist.forEach((reg, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'reg-chip';
+        chip.textContent = reg + ' ×';
+        chip.addEventListener('click', () => {
+          watchlist.splice(idx, 1);
+          saveWatchlist();
+        });
+        chipList.appendChild(chip);
+      });
+    }
+    renderChips();
+
+    function showToast(text, duration = 3500) {
+      if (toastTimer) clearTimeout(toastTimer);
       statusToast.textContent = text;
       statusToast.classList.add('visible');
       if (duration > 0) {
-        toastTimer = setTimeout(() => {
-          statusToast.classList.remove('visible');
-          toastTimer = null;
-        }, duration);
+        toastTimer = setTimeout(() => statusToast.classList.remove('visible'), duration);
       }
     }
+
+    function setCardMinimized(min) {
+      infoCard.classList.toggle('minimized', min);
+      toggleExpandBtn.textContent = min ? '▲' : '▼';
+    }
+
+    infoHeader.addEventListener('click', (e) => {
+      if (e.target === closeCardBtn || e.target === toggleExpandBtn) return;
+      setCardMinimized(!infoCard.classList.contains('minimized'));
+    });
+    toggleExpandBtn.addEventListener('click', () => {
+      setCardMinimized(!infoCard.classList.contains('minimized'));
+    });
+    closeCardBtn.addEventListener('click', () => infoCard.classList.remove('visible'));
 
     function switchMode(newMode) {
       if (searchMode === newMode) return;
@@ -348,21 +461,131 @@
         clearInterval(refreshTimer);
         refreshTimer = null;
       }
+      modeRegBtn.classList.toggle('active', newMode === 'reg');
+      modeTypeBtn.classList.toggle('active', newMode === 'type');
+      modeListBtn.classList.toggle('active', newMode === 'list');
+
+      singleSearchBar.style.display = newMode === 'list' ? 'none' : 'flex';
+      watchlistBox.classList.toggle('visible', newMode === 'list');
+
       if (newMode === 'reg') {
-        modeRegBtn.classList.add('active');
-        modeTypeBtn.classList.remove('active');
         searchInput.placeholder = 'Ex : F-HBNA';
-      } else {
-        modeTypeBtn.classList.add('active');
-        modeRegBtn.classList.remove('active');
-        searchInput.placeholder = 'Ex : A320, B738, A359, A388';
+        searchInput.value = '';
+      } else if (newMode === 'type') {
+        searchInput.placeholder = 'Ex : A320, B738, A388, B748';
+        searchInput.value = '';
+      } else if (watchlist.length > 0) {
+        startListTracking(true);
       }
-      searchInput.value = '';
     }
 
     modeRegBtn.addEventListener('click', () => switchMode('reg'));
     modeTypeBtn.addEventListener('click', () => switchMode('type'));
-    closeCard.addEventListener('click', () => infoCard.classList.remove('visible'));
+    modeListBtn.addEventListener('click', () => switchMode('list'));
+
+    addRegBtn.addEventListener('click', () => {
+      const reg = newRegInput.value.trim().toUpperCase();
+      if (!reg) return;
+      if (!watchlist.includes(reg)) {
+        watchlist.push(reg);
+        saveWatchlist();
+      }
+      newRegInput.value = '';
+    });
+
+    showListBtn.addEventListener('click', () => startListTracking(true));
+
+    enableAlertBtn.addEventListener('click', async () => {
+      const code = targetAirportInput.value.trim().toUpperCase();
+      targetAirport = code;
+      localStorage.setItem(STORAGE_AIRPORT, targetAirport);
+      notifiedFlights.clear();
+
+      const ln = window.Capacitor?.Plugins?.LocalNotifications;
+      if (ln && ln.requestPermissions) {
+        try {
+          await ln.requestPermissions();
+        } catch (_) {}
+      } else if ('Notification' in window && Notification.permission === 'default') {
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+      }
+
+      showToast(code ? `Alerte active sur ${code}` : 'Alerte désactivée', 3000);
+      startListTracking(false);
+    });
+
+    async function sendLandingNotification(reg, flight, airportCode) {
+      const key = `${reg}_${flight}_${airportCode}`;
+      if (notifiedFlights.has(key)) return;
+      notifiedFlights.add(key);
+
+      const title = `Atterrissage prévu : ${reg}`;
+      const body = `Le vol ${flight || reg} de ta liste est prévu sur ${airportCode}.`;
+
+      const ln = window.Capacitor?.Plugins?.LocalNotifications;
+      if (ln && ln.schedule) {
+        try {
+          await ln.schedule({
+            notifications: [{
+              title,
+              body,
+              id: Math.floor(Math.random() * 100000),
+              schedule: { at: new Date(Date.now() + 500) }
+            }]
+          });
+          return;
+        } catch (_) {}
+      }
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
+      } else {
+        showToast(`${title} (${airportCode})`, 6000);
+      }
+    }
+
+    // Silhouette SVG simplifiée selon la catégorie et le nombre de moteurs
+    function getAircraftCategory(typeCode) {
+      const t = (typeCode || '').toUpperCase();
+      if (/^(A38|B74|AN12|AN22)/.test(t)) return 'quad'; // 4 réacteurs / gros porteur
+      if (/^(A33|A34|A35|B76|B77|B78|MD11|IL96)/.test(t)) return 'wide_twin'; // long-courrier
+      if (/^(A31|A32|B71|B72|B73|B38|B39|E17|E19|CRJ|AT7|AT4)/.test(t)) return 'narrow'; // moyen-courrier
+      return 'light';
+    }
+
+    function createAircraftDivIcon(typeCode, trackDeg) {
+      const cat = getAircraftCategory(typeCode);
+      const normTrack = Number.isFinite(Number(trackDeg)) ? (((Number(trackDeg) % 360) + 360) % 360) : 0;
+
+      const dims = {
+        quad: { size: 34, fill: '#38bdf8', span: 28, len: 28, engines4: true },
+        wide_twin: { size: 30, fill: '#60a5fa', span: 24, len: 25, engines4: false },
+        narrow: { size: 25, fill: '#93c5fd', span: 20, len: 21, engines4: false },
+        light: { size: 20, fill: '#cbd5e1', span: 16, len: 16, engines4: false }
+      }[cat];
+
+      const { size, fill, engines4 } = dims;
+      const enginesSvg = engines4
+        ? `<circle cx="9" cy="15" r="1.8" fill="#0f172a"/><circle cx="13" cy="14" r="1.8" fill="#0f172a"/><circle cx="19" cy="14" r="1.8" fill="#0f172a"/><circle cx="23" cy="15" r="1.8" fill="#0f172a"/>`
+        : `<ellipse cx="11.5" cy="14.5" rx="1.6" ry="2.6" fill="#0f172a"/><ellipse cx="20.5" cy="14.5" rx="1.6" ry="2.6" fill="#0f172a"/>`;
+
+      const svg = `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 32" style="transform: rotate(${normTrack}deg); display:block;">
+          <path d="M16 3 L18.5 12 L29 17.5 L29 20 L18.5 17.5 L18.5 25 L23 28 L23 30 L16 28.2 L9 30 L9 28 L13.5 25 L13.5 17.5 L3 20 L3 17.5 L13.5 12 Z"
+                fill="${fill}" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+          ${enginesSvg}
+        </svg>
+      `;
+
+      return L.divIcon({
+        className: 'aircraft-icon-wrap',
+        html: svg,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
+      });
+    }
 
     function getNativeHttpPlugin() {
       const cap = window.Capacitor;
@@ -375,27 +598,15 @@
     async function requestJson(url, timeoutMs = 10000) {
       const nativeHttp = getNativeHttpPlugin();
       if (nativeHttp) {
-        const resp = await nativeHttp.get({
-          url,
-          connectTimeout: timeoutMs,
-          readTimeout: timeoutMs
-        });
-        if (!resp || resp.status < 200 || resp.status >= 300) {
-          throw new Error('HTTP ' + (resp ? resp.status : 'inconnu'));
-        }
-        if (typeof resp.data === 'string') {
-          return JSON.parse(resp.data);
-        }
-        return resp.data;
+        const resp = await nativeHttp.get({ url, connectTimeout: timeoutMs, readTimeout: timeoutMs });
+        if (!resp || resp.status < 200 || resp.status >= 300) throw new Error('HTTP ' + (resp ? resp.status : 'inconnu'));
+        return typeof resp.data === 'string' ? JSON.parse(resp.data) : resp.data;
       }
-
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) {
-          throw new Error('HTTP ' + res.status);
-        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         return await res.json();
       } finally {
         clearTimeout(timeoutId);
@@ -407,9 +618,7 @@
       for (const base of API_BASES) {
         try {
           const data = await requestJson(base + path, 10000);
-          if (data && Array.isArray(data.ac)) {
-            return data;
-          }
+          if (data && Array.isArray(data.ac)) return data;
           errors.push(base + ' (réponse inattendue)');
         } catch (err) {
           errors.push(base + ' (' + (err && err.message ? err.message : 'erreur') + ')');
@@ -418,10 +627,47 @@
       throw new Error(errors.join(' | '));
     }
 
+    function setPhotoContent(src, alt, creditText) {
+      const photoBox = document.getElementById('photoBox');
+      photoBox.innerHTML = '';
+      if (!src) {
+        const span = document.createElement('span');
+        span.textContent = creditText || 'Photo non disponible';
+        photoBox.appendChild(span);
+        return;
+      }
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = alt || 'Avion';
+      img.onerror = () => setPhotoContent(null, alt, 'Image indisponible');
+      photoBox.appendChild(img);
+
+      if (creditText) {
+        const credit = document.createElement('div');
+        credit.className = 'photo-credit';
+        credit.textContent = creditText;
+        photoBox.appendChild(credit);
+      }
+    }
+
+    function buildFallbackAircraftSvgDataUrl(reg, typeCode) {
+      const label = `${reg || 'AVION'} • ${typeCode || 'ADS-B'}`.replace(/[<>&"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 600 300">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient></defs>
+        <rect width="600" height="300" fill="url(#g)"/>
+        <path d="M300 75 L322 135 L445 175 L445 196 L322 178 L322 225 L360 245 L360 260 L300 245 L240 260 L240 245 L278 225 L278 178 L155 196 L155 175 L278 135 Z" fill="#ffffff" opacity="0.9"/>
+        <text x="300" y="286" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="16" font-weight="bold">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
     async function loadAircraftPhoto(ac) {
-      setPhotoPlaceholder('Recherche de photo...');
       const reg = (ac.r || '').trim().toUpperCase();
       const hex = (ac.hex || '').trim().toLowerCase();
+      const typeCode = (ac.t || '').trim().toUpperCase();
+      setPhotoContent(null, reg, 'Chargement de la photo...');
 
       const urls = [];
       if (reg) urls.push('https://api.planespotters.net/pub/photos/reg/' + encodeURIComponent(reg));
@@ -429,53 +675,72 @@
 
       for (const url of urls) {
         try {
-          const data = await requestJson(url, 8000);
-          if (data && Array.isArray(data.photos) && data.photos.length > 0) {
+          const data = await requestJson(url, 7000);
+          if (data?.photos?.length) {
             const p = data.photos[0];
             const src = p.thumbnail_large?.src || p.thumbnail?.src;
             if (src && /^https?:\/\//i.test(src)) {
-              photoBox.innerHTML = '';
-              const img = document.createElement('img');
-              img.src = src;
-              img.alt = reg || hex || 'Avion';
-              img.onerror = () => setPhotoPlaceholder('Image indisponible');
-              photoBox.appendChild(img);
-
-              const credit = document.createElement('div');
-              credit.className = 'photo-credit';
-              credit.textContent = p.photographer ? '© ' + p.photographer : 'Planespotters';
-              photoBox.appendChild(credit);
+              setPhotoContent(src, reg || hex, p.photographer ? '© ' + p.photographer : 'Planespotters');
               return;
             }
           }
         } catch (_) {}
       }
-      setPhotoPlaceholder('Photo non disponible');
+
+      // Repli Wikimedia Commons par modèle ou immatriculation
+      const wikiTerm = typeCode || reg;
+      if (wikiTerm) {
+        try {
+          const wikiUrl = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&gsrsearch=' + encodeURIComponent(wikiTerm + ' aircraft');
+          const wData = await requestJson(wikiUrl, 7000);
+          const pages = wData?.query?.pages ? Object.values(wData.query.pages) : [];
+          const imgUrl = pages[0]?.imageinfo?.[0]?.url;
+          if (imgUrl && /^https?:\/\//i.test(imgUrl)) {
+            setPhotoContent(imgUrl, reg || typeCode, 'Wikimedia Commons');
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Visuel de secours toujours disponible
+      setPhotoContent(buildFallbackAircraftSvgDataUrl(reg, typeCode), reg || typeCode, 'Schéma simplifié');
     }
 
-    async function loadFlightRoute(callsign) {
+    async function loadFlightRoute(callsign, reg) {
+      const routeBox = document.getElementById('routeBox');
       routeBox.style.display = 'none';
       const clean = (callsign || '').trim().toUpperCase();
       if (!clean || clean === '-') return;
 
       try {
-        const data = await requestJson('https://api.adsbdb.com/v0/callsign/' + encodeURIComponent(clean), 8000);
+        const data = await requestJson('https://api.adsbdb.com/v0/callsign/' + encodeURIComponent(clean), 7000);
         const route = data?.response?.flightroute;
         if (route && route.origin && route.destination) {
-          document.getElementById('origCode').textContent = route.origin.iata_code || route.origin.icao_code || '---';
+          const origIata = route.origin.iata_code || '';
+          const origIcao = route.origin.icao_code || '';
+          const destIata = route.destination.iata_code || '';
+          const destIcao = route.destination.icao_code || '';
+
+          document.getElementById('origCode').textContent = origIata || origIcao || '---';
           document.getElementById('origCity').textContent = route.origin.municipality || route.origin.name || 'Origine';
-          document.getElementById('destCode').textContent = route.destination.iata_code || route.destination.icao_code || '---';
+          document.getElementById('destCode').textContent = destIata || destIcao || '---';
           document.getElementById('destCity').textContent = route.destination.municipality || route.destination.name || 'Destination';
           routeBox.style.display = 'flex';
+
+          if (targetAirport) {
+            const codes = [origIata, origIcao, destIata, destIcao].map(c => (c || '').toUpperCase());
+            if (codes.includes(targetAirport)) {
+              sendLandingNotification(reg, clean, targetAirport);
+            }
+          }
         }
       } catch (_) {}
     }
 
-    function showAircraftDetails(ac) {
+    function showAircraftDetails(ac, expand = false) {
       const reg = (ac.r || ac.hex || 'Inconnu').toUpperCase();
       const flight = (ac.flight || '-').trim();
-      const rawTrack = Number(ac.track);
-      const track = Number.isFinite(rawTrack) ? ((rawTrack % 360) + 360) % 360 : 0;
+      const track = Number.isFinite(Number(ac.track)) ? (((Number(ac.track) % 360) + 360) % 360) : 0;
       const isGround = ac.alt_baro === 'ground';
       const altFt = isGround ? 0 : (typeof ac.alt_baro === 'number' ? ac.alt_baro : (typeof ac.alt_geom === 'number' ? ac.alt_geom : 0));
       const altM = Math.round(altFt * 0.3048);
@@ -483,96 +748,130 @@
       const speedKmh = Math.round(speedKts * 1.852);
 
       infoCard.classList.add('visible');
-      detailsGrid.style.display = 'grid';
-      messageBox.style.display = 'none';
-      statusBadge.classList.remove('error');
-      statusBadge.textContent = isGround ? 'Au sol' : 'En vol';
+      setCardMinimized(!expand);
 
-      regTitle.textContent = reg;
+      document.getElementById('detailsGrid').style.display = 'grid';
+      document.getElementById('messageBox').style.display = 'none';
+      const badge = document.getElementById('statusBadge');
+      badge.classList.remove('error');
+      badge.textContent = isGround ? 'Au sol' : 'En vol';
+
+      document.getElementById('regTitle').textContent = reg;
       document.getElementById('valFlight').textContent = flight || '-';
       document.getElementById('valType').textContent = ac.t || '-';
       document.getElementById('valAlt').textContent = isGround ? 'Au sol' : `${altFt} ft (${altM} m)`;
       document.getElementById('valSpeed').textContent = `${speedKmh} km/h (${Math.round(speedKts)} kt)`;
       document.getElementById('valHeading').textContent = `${Math.round(track)}°`;
       document.getElementById('valCoords').textContent = `${ac.lat.toFixed(3)}, ${ac.lon.toFixed(3)}`;
-
-      const now = new Date();
-      lastUpdate.textContent = `Mis à jour à ${now.toLocaleTimeString('fr-FR')}`;
+      document.getElementById('lastUpdate').textContent = `Mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`;
 
       loadAircraftPhoto(ac);
-      loadFlightRoute(flight);
+      loadFlightRoute(flight, reg);
     }
 
     function showError(title, msg) {
       infoCard.classList.add('visible');
-      regTitle.textContent = title;
-      statusBadge.textContent = 'Info';
-      statusBadge.classList.add('error');
-      setPhotoPlaceholder('Aucune image');
-      routeBox.style.display = 'none';
-      detailsGrid.style.display = 'none';
-      messageBox.style.display = 'block';
-      messageBox.textContent = msg;
-      lastUpdate.textContent = '';
+      setCardMinimized(false);
+      document.getElementById('regTitle').textContent = title;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = 'Info';
+      badge.classList.add('error');
+      setPhotoContent(null, title, 'Aucune image');
+      document.getElementById('routeBox').style.display = 'none';
+      document.getElementById('detailsGrid').style.display = 'none';
+      const msgBox = document.getElementById('messageBox');
+      msgBox.style.display = 'block';
+      msgBox.textContent = msg;
+      document.getElementById('lastUpdate').textContent = '';
     }
 
-    async function performSearch(centerMap = true) {
+    function renderMarkersOnCurrentViewport(list, centerSingle = false) {
+      markersLayer.clearLayers();
+      if (!list.length) return;
+
+      // Filtrer sur la zone visible de la carte (sauf recherche d'une seule immatriculation)
+      let candidates = list;
+      if (searchMode !== 'reg') {
+        const bounds = map.getBounds().pad(0.15);
+        const inView = list.filter(ac => bounds.contains([ac.lat, ac.lon]));
+        candidates = inView.length > 0 ? inView : list;
+      }
+
+      // Plafond à 90 avions pour garder la carte fluide sur mobile
+      const displayed = candidates.slice(0, 90);
+
+      displayed.forEach(ac => {
+        const icon = createAircraftDivIcon(ac.t, ac.track);
+        const marker = L.marker([ac.lat, ac.lon], { icon }).addTo(markersLayer);
+        marker.on('click', () => showAircraftDetails(ac, true));
+      });
+
+      if (centerSingle && displayed.length === 1) {
+        map.setView([displayed[0].lat, displayed[0].lon], 9);
+        showAircraftDetails(displayed[0], false);
+      }
+
+      if (searchMode === 'list' && targetAirport) {
+        displayed.forEach(ac => {
+          const flight = (ac.flight || '').trim().toUpperCase();
+          const reg = (ac.r || ac.hex || '').toUpperCase();
+          if (flight) loadFlightRoute(flight, reg);
+        });
+      }
+
+      showToast(`${displayed.length} avion(s) sur la zone${candidates.length > 90 ? ' (max 90)' : ''}`, 3500);
+    }
+
+    async function performSingleSearch(centerMap = true) {
       const q = currentQuery.trim().toUpperCase();
       if (!q || isSearching) return;
-
       isSearching = true;
-      showToast(searchMode === 'reg' ? `Recherche de ${q}...` : `Chargement des ${q}...`, 0);
+      showToast(searchMode === 'reg' ? `Recherche ${q}...` : `Chargement ${q} (zone)...`, 0);
 
       try {
-        const path = searchMode === 'reg'
-          ? `/registration/${encodeURIComponent(q)}`
-          : `/type/${encodeURIComponent(q)}`;
-
+        const path = searchMode === 'reg' ? `/registration/${encodeURIComponent(q)}` : `/type/${encodeURIComponent(q)}`;
         const data = await fetchWithFallback(path);
-        const list = (data.ac || []).filter(a => typeof a.lat === 'number' && typeof a.lon === 'number');
+        lastFetchedList = (data.ac || []).filter(a => typeof a.lat === 'number' && typeof a.lon === 'number');
 
-        markersLayer.clearLayers();
-
-        if (list.length === 0) {
-          showToast('Aucun résultat (total: 0)', 3000);
-          showError(q, searchMode === 'reg'
-            ? "L'API a répondu sans erreur mais avec 0 position active pour cet avion (au sol, transpondeur coupé ou hors couverture)."
-            : `Aucun avion de type ${q} avec position active détecté pour l'instant.`
-          );
+        if (!lastFetchedList.length) {
+          markersLayer.clearLayers();
+          showToast('Aucun avion actif', 2500);
+          showError(q, "Aucun signal ADS-B actif trouvé pour cette recherche.");
           return;
         }
 
-        const displayed = list.slice(0, 200);
-        const bounds = [];
-
-        displayed.forEach(ac => {
-          const rawTrack = Number(ac.track);
-          const track = Number.isFinite(rawTrack) ? ((rawTrack % 360) + 360) % 360 : 0;
-          const icon = L.divIcon({
-            className: 'plane-marker',
-            html: `<div style="transform: rotate(${track - 45}deg);">✈️</div>`,
-            iconSize: [26, 26],
-            iconAnchor: [13, 13]
-          });
-
-          const marker = L.marker([ac.lat, ac.lon], { icon }).addTo(markersLayer);
-          marker.on('click', () => showAircraftDetails(ac));
-          bounds.push([ac.lat, ac.lon]);
-        });
-
-        if (centerMap && bounds.length > 0) {
-          if (bounds.length === 1) {
-            map.setView(bounds[0], 9);
-            showAircraftDetails(displayed[0]);
-          } else {
-            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 6 });
-          }
-        }
-
-        showToast(`${displayed.length} avion(s) affiché(s)${list.length > 200 ? ' (sur ' + list.length + ')' : ''}`, 4000);
+        renderMarkersOnCurrentViewport(lastFetchedList, centerMap && searchMode === 'reg');
       } catch (err) {
         showToast('Erreur réseau', 3000);
         showError(q, 'Détail technique : ' + (err && err.message ? err.message : 'Erreur inconnue'));
+      } finally {
+        isSearching = false;
+      }
+    }
+
+    async function performListSearch() {
+      if (!watchlist.length || isSearching) return;
+      isSearching = true;
+      showToast(`Suivi de ${watchlist.length} avion(s)...`, 0);
+
+      try {
+        const results = [];
+        for (const reg of watchlist) {
+          try {
+            const data = await fetchWithFallback(`/registration/${encodeURIComponent(reg)}`);
+            const found = (data.ac || []).filter(a => typeof a.lat === 'number' && typeof a.lon === 'number');
+            found.forEach(item => {
+              if (!item.r) item.r = reg;
+              results.push(item);
+            });
+          } catch (_) {}
+        }
+
+        lastFetchedList = results;
+        renderMarkersOnCurrentViewport(results, false);
+        if (!results.length) {
+          showError('Liste', "Aucun avion de ta liste n'émet de position active pour le moment.");
+        }
       } finally {
         isSearching = false;
       }
@@ -582,13 +881,27 @@
       const val = searchInput.value.trim().toUpperCase();
       if (!val) return;
       currentQuery = val;
-      if (refreshTimer) {
-        clearInterval(refreshTimer);
-        refreshTimer = null;
-      }
-      performSearch(true);
-      refreshTimer = setInterval(() => performSearch(false), 20000);
+      if (refreshTimer) clearInterval(refreshTimer);
+      performSingleSearch(true);
+      refreshTimer = setInterval(() => performSingleSearch(false), 20000);
     }
+
+    function startListTracking(showAlertIfEmpty) {
+      if (!watchlist.length) {
+        if (showAlertIfEmpty) showToast('Ajoute au moins une immatriculation', 3000);
+        return;
+      }
+      if (refreshTimer) clearInterval(refreshTimer);
+      performListSearch();
+      refreshTimer = setInterval(performListSearch, 25000);
+    }
+
+    // Recalculer automatiquement les avions visibles quand l'utilisateur déplace ou zoome la carte
+    map.on('moveend', () => {
+      if (lastFetchedList.length > 0 && searchMode !== 'reg') {
+        renderMarkersOnCurrentViewport(lastFetchedList, false);
+      }
+    });
 
     searchBtn.addEventListener('click', startSearch);
     searchInput.addEventListener('keydown', (e) => {

@@ -34,9 +34,9 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Ajouter le service de surveillance en arrière-plan et les permissions
+      - name: Configurer permissions et service arrière-plan
         run: |
-          python3 - << 'EOF'
+          python3 -c '
           import os
 
           manifest_path = "android/app/src/main/AndroidManifest.xml"
@@ -56,78 +56,76 @@ jobs:
                   if p not in content:
                       content = content.replace(
                           "<application",
-                          f'<uses-permission android:name="{p}" />\n    <application',
+                          f"<uses-permission android:name=\"{p}\" />\n    <application",
                           1
                       )
 
               if "android:usesCleartextTraffic=" not in content:
                   content = content.replace(
                       "<application",
-                      '<application android:usesCleartextTraffic="true"',
+                      "<application android:usesCleartextTraffic=\"true\"",
                       1
                   )
 
-              service_decl = """
-        <service
-            android:name="com.planetracker.app.BackgroundAlertService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-"""
+              service_decl = "\n        <service android:name=\"com.planetracker.app.BackgroundAlertService\" android:enabled=\"true\" android:exported=\"false\" android:foregroundServiceType=\"dataSync\" />\n"
               if "BackgroundAlertService" not in content and "</application>" in content:
-                  content = content.replace("</application>", service_decl + "\n    </application>", 1)
+                  content = content.replace("</application>", service_decl + "    </application>", 1)
 
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(content)
+          '
+
+      - name: Créer PrefsBridgePlugin.java et MainActivity.java
+        run: |
+          python3 -c '
+          import os
 
           java_dir = "android/app/src/main/java/com/planetracker/app"
           os.makedirs(java_dir, exist_ok=True)
 
           prefs_plugin_java = """package com.planetracker.app;
 
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.os.Build;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Build;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
 
-import com.getcapacitor.JSObject;
-import com.getcapacitor.Plugin;
-import com.getcapacitor.PluginCall;
-import com.getcapacitor.PluginMethod;
-import com.getcapacitor.annotation.CapacitorPlugin;
+          @CapacitorPlugin(name = "PrefsBridge")
+          public class PrefsBridgePlugin extends Plugin {
+              @PluginMethod
+              public void saveWatchConfig(PluginCall call) {
+                  String regs = call.getString("regs", "[]");
+                  String airport = call.getString("airport", "");
+                  boolean startService = call.getBoolean("startService", false);
 
-@CapacitorPlugin(name = "PrefsBridge")
-public class PrefsBridgePlugin extends Plugin {
+                  SharedPreferences prefs = getContext().getSharedPreferences(
+                      BackgroundAlertService.PREFS_NAME,
+                      android.content.Context.MODE_PRIVATE
+                  );
+                  prefs.edit()
+                      .putString("watchlist_regs", regs)
+                      .putString("target_airport", airport != null ? airport.trim().toUpperCase() : "")
+                      .apply();
 
-    @PluginMethod
-    public void saveWatchConfig(PluginCall call) {
-        String regs = call.getString("regs", "[]");
-        String airport = call.getString("airport", "");
-        boolean startService = call.getBoolean("startService", false);
+                  if (startService && airport != null && !airport.trim().isEmpty()) {
+                      Intent intent = new Intent(getContext(), BackgroundAlertService.class);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          getContext().startForegroundService(intent);
+                      } else {
+                          getContext().startService(intent);
+                      }
+                  }
 
-        SharedPreferences prefs = getContext().getSharedPreferences(
-                BackgroundAlertService.PREFS_NAME,
-                android.content.Context.MODE_PRIVATE
-        );
-        prefs.edit()
-                .putString("watchlist_regs", regs)
-                .putString("target_airport", airport != null ? airport.trim().toUpperCase() : "")
-                .apply();
-
-        if (startService && airport != null && !airport.trim().isEmpty()) {
-            Intent intent = new Intent(getContext(), BackgroundAlertService.class);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                getContext().startForegroundService(intent);
-            } else {
-                getContext().startService(intent);
-            }
-        }
-
-        JSObject ret = new JSObject();
-        ret.put("ok", true);
-        call.resolve(ret);
-    }
-}
-"""
+                  JSObject ret = new JSObject();
+                  ret.put("ok", true);
+                  call.resolve(ret);
+              }
+          }
+          """
           with open(os.path.join(java_dir, "PrefsBridgePlugin.java"), "w", encoding="utf-8") as f:
               f.write(prefs_plugin_java)
 
@@ -135,201 +133,206 @@ public class PrefsBridgePlugin extends Plugin {
           if os.path.exists(main_activity_path):
               with open(main_activity_path, "r", encoding="utf-8") as f:
                   ma = f.read()
-              if "PrefsBridgePlugin.class" not in ma:
-                  if "super.onCreate(savedInstanceState);" in ma and "registerPlugin(PrefsBridgePlugin.class);" not in ma:
-                      ma = ma.replace(
-                          "super.onCreate(savedInstanceState);",
-                          "super.onCreate(savedInstanceState);\n    registerPlugin(PrefsBridgePlugin.class);",
-                          1
-                      )
-                      with open(main_activity_path, "w", encoding="utf-8") as f:
-                          f.write(ma)
+              if "registerPlugin(PrefsBridgePlugin.class);" not in ma and "super.onCreate(savedInstanceState);" in ma:
+                  ma = ma.replace(
+                      "super.onCreate(savedInstanceState);",
+                      "super.onCreate(savedInstanceState);\n    registerPlugin(PrefsBridgePlugin.class);",
+                      1
+                  )
+                  with open(main_activity_path, "w", encoding="utf-8") as f:
+                      f.write(ma)
+          '
+
+      - name: Créer BackgroundAlertService.java
+        run: |
+          python3 -c '
+          import os
+
+          java_dir = "android/app/src/main/java/com/planetracker/app"
+          os.makedirs(java_dir, exist_ok=True)
 
           service_java = """package com.planetracker.app;
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.Service;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.pm.ServiceInfo;
-import android.os.Build;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Looper;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.Service;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.IBinder;
+          import android.os.Looper;
+          import androidx.core.app.NotificationCompat;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.util.HashSet;
+          import java.util.Set;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
 
-import androidx.core.app.NotificationCompat;
+          public class BackgroundAlertService extends Service {
+              public static final String CHANNEL_ID = "plane_tracker_bg_channel";
+              public static final String PREFS_NAME = "PlaneTrackerPrefs";
+              private static final long INTERVAL_MS = 60000L;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+              private final Handler handler = new Handler(Looper.getMainLooper());
+              private final ExecutorService executor = Executors.newSingleThreadExecutor();
+              private final Set<String> alerted = new HashSet<>();
+              private boolean running = false;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+              private final Runnable checkTask = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (!running) return;
+                      executor.execute(() -> {
+                          checkWatchlist();
+                          if (running) {
+                              handler.postDelayed(checkTask, INTERVAL_MS);
+                          }
+                      });
+                  }
+              };
 
-public class BackgroundAlertService extends Service {
-    public static final String CHANNEL_ID = "plane_tracker_bg_channel";
-    public static final String PREFS_NAME = "PlaneTrackerPrefs";
-    private static final long INTERVAL_MS = 60000L;
+              @Override
+              public void onCreate() {
+                  super.onCreate();
+                  createNotificationChannel();
+                  Notification notif = new NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setContentTitle("PlaneTracker")
+                      .setContentText("Surveillance des avions en arrière-plan active")
+                      .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                      .setOngoing(true)
+                      .build();
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private final Set<String> alerted = new HashSet<>();
-    private boolean running = false;
+                  if (Build.VERSION.SDK_INT >= 34) {
+                      startForeground(1001, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+                  } else {
+                      startForeground(1001, notif);
+                  }
 
-    private final Runnable checkTask = new Runnable() {
-        @Override
-        public void run() {
-            if (!running) return;
-            executor.execute(() -> {
-                checkWatchlist();
-                if (running) {
-                    handler.postDelayed(checkTask, INTERVAL_MS);
-                }
-            });
-        }
-    };
+                  running = true;
+                  handler.post(checkTask);
+              }
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        createNotificationChannel();
-        Notification notif = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("PlaneTracker")
-                .setContentText("Surveillance des avions en arrière-plan active")
-                .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-                .setOngoing(true)
-                .build();
+              private void checkWatchlist() {
+                  SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                  String airport = prefs.getString("target_airport", "").trim().toUpperCase();
+                  String regsRaw = prefs.getString("watchlist_regs", "[]");
+                  if (airport.isEmpty()) return;
 
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(1001, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-        } else {
-            startForeground(1001, notif);
-        }
+                  try {
+                      JSONArray regs = new JSONArray(regsRaw);
+                      for (int i = 0; i < regs.length(); i++) {
+                          String reg = regs.optString(i, "").trim().toUpperCase();
+                          if (reg.isEmpty()) continue;
+                          String jsonStr = httpGet("https://api.adsb.lol/v2/registration/" + reg);
+                          if (jsonStr == null) continue;
+                          JSONObject root = new JSONObject(jsonStr);
+                          JSONArray acList = root.optJSONArray("ac");
+                          if (acList == null || acList.length() == 0) continue;
 
-        running = true;
-        handler.post(checkTask);
-    }
+                          for (int j = 0; j < acList.length(); j++) {
+                              JSONObject ac = acList.optJSONObject(j);
+                              if (ac == null) continue;
+                              String callsign = ac.optString("flight", "").trim().toUpperCase();
+                              if (callsign.isEmpty()) continue;
 
-    private void checkWatchlist() {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String airport = prefs.getString("target_airport", "").trim().toUpperCase();
-        String regsRaw = prefs.getString("watchlist_regs", "[]");
-        if (airport.isEmpty()) return;
+                              String routeStr = httpGet("https://api.adsbdb.com/v0/callsign/" + callsign);
+                              if (routeStr != null && routeStr.contains(airport)) {
+                                  String key = reg + "_" + callsign + "_" + airport;
+                                  if (!alerted.contains(key)) {
+                                      alerted.add(key);
+                                      triggerAlertNotification(reg, callsign, airport);
+                                  }
+                              }
+                          }
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
 
-        try {
-            JSONArray regs = new JSONArray(regsRaw);
-            for (int i = 0; i < regs.length(); i++) {
-                String reg = regs.optString(i, "").trim().toUpperCase();
-                if (reg.isEmpty()) continue;
-                String jsonStr = httpGet("https://api.adsb.lol/v2/registration/" + reg);
-                if (jsonStr == null) continue;
-                JSONObject root = new JSONObject(jsonStr);
-                JSONArray acList = root.optJSONArray("ac");
-                if (acList == null || acList.length() == 0) continue;
+              private String httpGet(String urlStr) {
+                  HttpURLConnection conn = null;
+                  try {
+                      URL url = new URL(urlStr);
+                      conn = (HttpURLConnection) url.openConnection();
+                      conn.setConnectTimeout(8000);
+                      conn.setReadTimeout(8000);
+                      conn.setRequestMethod("GET");
+                      if (conn.getResponseCode() != 200) return null;
+                      BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                      StringBuilder sb = new StringBuilder();
+                      String line;
+                      while ((line = br.readLine()) != null) {
+                          sb.append(line);
+                      }
+                      br.close();
+                      return sb.toString();
+                  } catch (Exception e) {
+                      return null;
+                  } finally {
+                      if (conn != null) conn.disconnect();
+                  }
+              }
 
-                for (int j = 0; j < acList.length(); j++) {
-                    JSONObject ac = acList.optJSONObject(j);
-                    if (ac == null) continue;
-                    String callsign = ac.optString("flight", "").trim().toUpperCase();
-                    if (callsign.isEmpty()) continue;
+              private void triggerAlertNotification(String reg, String flight, String airport) {
+                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                  if (nm == null) return;
+                  Notification n = new NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setContentTitle("Atterrissage prévu : " + reg)
+                      .setContentText("Le vol " + flight + " est associé à l\x27aéroport " + airport + ".")
+                      .setSmallIcon(android.R.drawable.ic_dialog_info)
+                      .setPriority(NotificationCompat.PRIORITY_HIGH)
+                      .setAutoCancel(true)
+                      .build();
+                  nm.notify((int) (System.currentTimeMillis() % 100000), n);
+              }
 
-                    String routeStr = httpGet("https://api.adsbdb.com/v0/callsign/" + callsign);
-                    if (routeStr != null && routeStr.contains(airport)) {
-                        String key = reg + "_" + callsign + "_" + airport;
-                        if (!alerted.contains(key)) {
-                            alerted.add(key);
-                            triggerAlertNotification(reg, callsign, airport);
-                        }
-                    }
-                }
-            }
-        } catch (Exception ignored) {
-        }
-    }
+              private void createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                          CHANNEL_ID,
+                          "Alertes PlaneTracker",
+                          NotificationManager.IMPORTANCE_DEFAULT
+                      );
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
+                  }
+              }
 
-    private String httpGet(String urlStr) {
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(urlStr);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(8000);
-            conn.setRequestMethod("GET");
-            if (conn.getResponseCode() != 200) return null;
-            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = br.readLine()) != null) {
-                sb.append(line);
-            }
-            br.close();
-            return sb.toString();
-        } catch (Exception e) {
-            return null;
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-    }
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  return START_STICKY;
+              }
 
-    private void triggerAlertNotification(String reg, String flight, String airport) {
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        Notification n = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Atterrissage prévu : " + reg)
-                .setContentText("Le vol " + flight + " est associé à l'aéroport " + airport + ".")
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .build();
-        nm.notify((int) (System.currentTimeMillis() % 100000), n);
-    }
+              @Override
+              public void onDestroy() {
+                  running = false;
+                  handler.removeCallbacks(checkTask);
+                  executor.shutdownNow();
+                  super.onDestroy();
+              }
 
-    private void createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_ID,
-                    "Alertes PlaneTracker",
-                    NotificationManager.IMPORTANCE_DEFAULT
-            );
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(ch);
-        }
-    }
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        return START_STICKY;
-    }
-
-    @Override
-    public void onDestroy() {
-        running = false;
-        handler.removeCallbacks(checkTask);
-        executor.shutdownNow();
-        super.onDestroy();
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
-}
-"""
+              @Override
+              public IBinder onBind(Intent intent) {
+                  return null;
+              }
+          }
+          """
           with open(os.path.join(java_dir, "BackgroundAlertService.java"), "w", encoding="utf-8") as f:
               f.write(service_java)
-          EOF
+          '
 
       - name: Générer un logo personnalisé pour l'APK
         run: |
           python3 -m pip install pillow
-          python3 - << 'EOF'
+          python3 -c '
           from PIL import Image, ImageDraw
           import os
 
@@ -369,7 +372,7 @@ public class BackgroundAlertService extends Service {
                   resized = img.resize((s, s), Image.Resampling.LANCZOS)
                   for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
                       resized.save(os.path.join(out_dir, name))
-          EOF
+          '
 
       - name: Compiler l'APK
         run: |

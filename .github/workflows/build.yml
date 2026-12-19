@@ -32,6 +32,87 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Garantir les permissions réseau dans AndroidManifest.xml
+        run: |
+          python3 - << 'EOF'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          if "android.permission.INTERNET" not in content:
+              content = content.replace(
+                  "<application",
+                  '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
+                  1
+              )
+          if "android:usesCleartextTraffic=" not in content:
+              content = content.replace(
+                  "<application",
+                  '<application android:usesCleartextTraffic="true"',
+                  1
+              )
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+          EOF
+
+      - name: Générer un logo personnalisé pour l'APK
+        run: |
+          python3 -m pip install pillow
+          python3 - << 'EOF'
+          from PIL import Image, ImageDraw
+          import os
+
+          size = 512
+          img = Image.new("RGBA", (size, size), (15, 23, 42, 255))
+          draw = ImageDraw.Draw(img)
+
+          for r in range(240, 0, -2):
+              ratio = 1 - (r / 240)
+              color = (
+                  int(15 + ratio * 44),
+                  int(23 + ratio * 107),
+                  int(42 + ratio * 204),
+                  255
+              )
+              draw.ellipse([size/2 - r, size/2 - r, size/2 + r, size/2 + r], fill=color)
+
+          plane = [
+              (256, 85),
+              (280, 145),
+              (282, 215),
+              (415, 290),
+              (415, 322),
+              (282, 275),
+              (278, 360),
+              (325, 398),
+              (325, 420),
+              (256, 398),
+              (187, 420),
+              (187, 398),
+              (234, 360),
+              (230, 275),
+              (97, 322),
+              (97, 290),
+              (230, 215),
+              (232, 145)
+          ]
+          draw.polygon(plane, fill=(255, 255, 255, 255))
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+          }
+          res_dir = "android/app/src/main/res"
+          for folder, s in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              if os.path.isdir(out_dir):
+                  resized = img.resize((s, s), Image.Resampling.LANCZOS)
+                  for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                      resized.save(os.path.join(out_dir, name))
+          EOF
+
       - name: Compiler l'APK
         run: |
           cd android

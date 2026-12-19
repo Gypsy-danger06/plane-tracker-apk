@@ -24,8 +24,8 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Installer Capacitor
-        run: npm ci || npm install
+      - name: Installer les dépendances Capacitor
+        run: npm install
 
       - name: Générer et synchroniser le projet Android
         run: |
@@ -34,7 +34,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Garantir les permissions réseau dans AndroidManifest.xml
+      - name: Garantir les permissions réseau et notifications dans AndroidManifest.xml
         run: |
           python3 - << 'EOF'
           import os
@@ -42,12 +42,16 @@ jobs:
           if os.path.exists(path):
               with open(path, "r", encoding="utf-8") as f:
                   content = f.read()
-              if "android.permission.INTERNET" not in content:
-                  content = content.replace(
-                      "<application",
-                      '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
-                      1
-                  )
+              for perm in [
+                  "android.permission.INTERNET",
+                  "android.permission.POST_NOTIFICATIONS"
+              ]:
+                  if perm not in content:
+                      content = content.replace(
+                          "<application",
+                          f'<uses-permission android:name="{perm}" />\n    <application',
+                          1
+                      )
               if "android:usesCleartextTraffic=" not in content:
                   content = content.replace(
                       "<application",
@@ -80,24 +84,10 @@ jobs:
               draw.ellipse([size/2 - r, size/2 - r, size/2 + r, size/2 + r], fill=color)
 
           plane = [
-              (256, 85),
-              (280, 145),
-              (282, 215),
-              (415, 290),
-              (415, 322),
-              (282, 275),
-              (278, 360),
-              (325, 398),
-              (325, 420),
-              (256, 398),
-              (187, 420),
-              (187, 398),
-              (234, 360),
-              (230, 275),
-              (97, 322),
-              (97, 290),
-              (230, 215),
-              (232, 145)
+              (256, 85), (280, 145), (282, 215), (415, 290), (415, 322),
+              (282, 275), (278, 360), (325, 398), (325, 420), (256, 398),
+              (187, 420), (187, 398), (234, 360), (230, 275), (97, 322),
+              (97, 290), (230, 215), (232, 145)
           ]
           draw.polygon(plane, fill=(255, 255, 255, 255))
 

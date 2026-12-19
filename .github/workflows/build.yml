@@ -82,6 +82,69 @@ jobs:
 
           java_dir = "android/app/src/main/java/com/planetracker/app"
           os.makedirs(java_dir, exist_ok=True)
+
+          prefs_plugin_java = """package com.planetracker.app;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "PrefsBridge")
+public class PrefsBridgePlugin extends Plugin {
+
+    @PluginMethod
+    public void saveWatchConfig(PluginCall call) {
+        String regs = call.getString("regs", "[]");
+        String airport = call.getString("airport", "");
+        boolean startService = call.getBoolean("startService", false);
+
+        SharedPreferences prefs = getContext().getSharedPreferences(
+                BackgroundAlertService.PREFS_NAME,
+                android.content.Context.MODE_PRIVATE
+        );
+        prefs.edit()
+                .putString("watchlist_regs", regs)
+                .putString("target_airport", airport != null ? airport.trim().toUpperCase() : "")
+                .apply();
+
+        if (startService && airport != null && !airport.trim().isEmpty()) {
+            Intent intent = new Intent(getContext(), BackgroundAlertService.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                getContext().startForegroundService(intent);
+            } else {
+                getContext().startService(intent);
+            }
+        }
+
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }
+}
+"""
+          with open(os.path.join(java_dir, "PrefsBridgePlugin.java"), "w", encoding="utf-8") as f:
+              f.write(prefs_plugin_java)
+
+          main_activity_path = os.path.join(java_dir, "MainActivity.java")
+          if os.path.exists(main_activity_path):
+              with open(main_activity_path, "r", encoding="utf-8") as f:
+                  ma = f.read()
+              if "PrefsBridgePlugin.class" not in ma:
+                  if "import android.os.Bundle;" in ma and "registerPlugin(PrefsBridgePlugin.class);" not in ma:
+                      ma = ma.replace(
+                          "super.onCreate(savedInstanceState);",
+                          "super.onCreate(savedInstanceState);\n    registerPlugin(PrefsBridgePlugin.class);",
+                          1
+                      )
+                      with open(main_activity_path, "w", encoding="utf-8") as f:
+                          f.write(ma)
+
           service_java = """package com.planetracker.app;
 
 import android.app.Notification;
@@ -90,6 +153,7 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -125,7 +189,9 @@ public class BackgroundAlertService extends Service {
             if (!running) return;
             executor.execute(() -> {
                 checkWatchlist();
-                handler.postDelayed(checkTask, INTERVAL_MS);
+                if (running) {
+                    handler.postDelayed(checkTask, INTERVAL_MS);
+                }
             });
         }
     };
@@ -140,7 +206,13 @@ public class BackgroundAlertService extends Service {
                 .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                 .setOngoing(true)
                 .build();
-        startForeground(1001, notif);
+
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(1001, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        } else {
+            startForeground(1001, notif);
+        }
+
         running = true;
         handler.post(checkTask);
     }

@@ -25,33 +25,37 @@ jobs:
           java-version: '21'
 
       - name: Installer Capacitor
-        run: npm install
+        run: npm ci || npm install
 
-      - name: Générer le projet Android
+      - name: Générer et synchroniser le projet Android
         run: |
-          npx cap add android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
           npx cap sync android
 
       - name: Garantir les permissions réseau dans AndroidManifest.xml
         run: |
           python3 - << 'EOF'
+          import os
           path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              content = f.read()
-          if "android.permission.INTERNET" not in content:
-              content = content.replace(
-                  "<application",
-                  '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
-                  1
-              )
-          if "android:usesCleartextTraffic=" not in content:
-              content = content.replace(
-                  "<application",
-                  '<application android:usesCleartextTraffic="true"',
-                  1
-              )
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(content)
+          if os.path.exists(path):
+              with open(path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              if "android.permission.INTERNET" not in content:
+                  content = content.replace(
+                      "<application",
+                      '<uses-permission android:name="android.permission.INTERNET" />\n    <application',
+                      1
+                  )
+              if "android:usesCleartextTraffic=" not in content:
+                  content = content.replace(
+                      "<application",
+                      '<application android:usesCleartextTraffic="true"',
+                      1
+                  )
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(content)
           EOF
 
       - name: Générer un logo personnalisé pour l'APK

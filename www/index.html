@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PlaneTracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body, html { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; overflow: hidden; }
+    #map { height: 100%; width: 100%; z-index: 1; }
+
+    .search-bar {
+      position: fixed;
+      top: 16px;
+      left: 12px;
+      right: 12px;
+      z-index: 1000;
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 10px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .search-bar input {
+      flex: 1;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .search-bar input::placeholder { text-transform: none; color: #94a3b8; }
+    .search-bar button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .search-bar button:active { background: #2563eb; }
+
+    .info-card {
+      position: fixed;
+      bottom: 18px;
+      left: 12px;
+      right: 12px;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: none;
+    }
+    .info-card.visible { display: block; }
+    .info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .reg-title { font-size: 20px; font-weight: 700; color: #60a5fa; }
+    .status-badge {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #166534;
+      color: #bbf7d0;
+      font-weight: 600;
+    }
+    .status-badge.error { background: #7f1d1d; color: #fecaca; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 13px;
+    }
+    .stat { background: #1e293b; padding: 8px 10px; border-radius: 8px; }
+    .stat-label { color: #94a3b8; font-size: 11px; margin-bottom: 2px; }
+    .stat-value { font-weight: 600; font-size: 14px; }
+    .auto-note { font-size: 11px; color: #94a3b8; margin-top: 8px; text-align: right; }
+
+    .plane-marker {
+      font-size: 32px;
+      line-height: 32px;
+      text-align: center;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+      transition: transform 0.3s linear;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="search-bar">
+    <input id="regInput" type="text" placeholder="Ex : F-HBNA" autocomplete="off" />
+    <button id="searchBtn">Localiser</button>
+  </div>
+
+  <div id="map"></div>
+
+  <div id="infoCard" class="info-card">
+    <div class="info-header">
+      <div class="reg-title" id="regTitle">-</div>
+      <div class="status-badge" id="statusBadge">En vol</div>
+    </div>
+    <div id="detailsGrid" class="grid">
+      <div class="stat"><div class="stat-label">Indicatif / Vol</div><div class="stat-value" id="valFlight">-</div></div>
+      <div class="stat"><div class="stat-label">Type d'avion</div><div class="stat-value" id="valType">-</div></div>
+      <div class="stat"><div class="stat-label">Altitude</div><div class="stat-value" id="valAlt">-</div></div>
+      <div class="stat"><div class="stat-label">Vitesse</div><div class="stat-value" id="valSpeed">-</div></div>
+      <div class="stat"><div class="stat-label">Cap</div><div class="stat-value" id="valHeading">-</div></div>
+      <div class="stat"><div class="stat-label">Position (Lat / Lon)</div><div class="stat-value" id="valCoords">-</div></div>
+    </div>
+    <div id="messageBox" style="display:none; font-size:14px; color:#fca5a5; margin-top:6px;"></div>
+    <div class="auto-note" id="lastUpdate">Actualisation auto toutes les 15 s</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map', { zoomControl: false }).setView([46.6, 2.2], 5);
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    let planeMarker = null;
+    let currentReg = null;
+    let refreshTimer = null;
+
+    const regInput = document.getElementById('regInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const infoCard = document.getElementById('infoCard');
+    const regTitle = document.getElementById('regTitle');
+    const statusBadge = document.getElementById('statusBadge');
+    const detailsGrid = document.getElementById('detailsGrid');
+    const messageBox = document.getElementById('messageBox');
+    const lastUpdate = document.getElementById('lastUpdate');
+
+    function showError(reg, msg) {
+      infoCard.classList.add('visible');
+      regTitle.textContent = reg;
+      statusBadge.textContent = 'Introuvable';
+      statusBadge.classList.add('error');
+      detailsGrid.style.display = 'none';
+      messageBox.style.display = 'block';
+      messageBox.textContent = msg;
+      lastUpdate.textContent = 'Vérifie l’immatriculation ou réessaie plus tard.';
+    }
+
+    async function fetchAircraft(reg, centerMap = true) {
+      const cleanReg = reg.trim().toUpperCase();
+      if (!cleanReg) return;
+
+      try {
+        const res = await fetch(`https://api.adsb.lol/v2/registration/${encodeURIComponent(cleanReg)}`);
+        if (!res.ok) throw new Error('Erreur réseau');
+        const data = await res.json();
+
+        if (!data.ac || data.ac.length === 0) {
+          showError(cleanReg, "Aucun signal ADS-B trouvé pour cet avion actuellement (il est peut-être au sol / éteint ou hors zone de couverture).");
+          return;
+        }
+
+        const ac = data.ac[0];
+        if (ac.lat === undefined || ac.lon === undefined) {
+          showError(cleanReg, "Avion détecté, mais sans coordonnées GPS transmises pour l'instant.");
+          return;
+        }
+
+        const lat = ac.lat;
+        const lon = ac.lon;
+        const track = ac.track || 0;
+        const altFt = ac.alt_baro === 'ground' ? 0 : (ac.alt_baro ?? ac.alt_geom ?? 0);
+        const speedKts = ac.gs ?? 0;
+        const speedKmh = Math.round(speedKts * 1.852);
+        const altM = Math.round(altFt * 0.3048);
+
+        const icon = L.divIcon({
+          className: 'plane-marker',
+          html: `<div style="transform: rotate(${track - 45}deg);">✈️</div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+
+        if (planeMarker) {
+          planeMarker.setLatLng([lat, lon]);
+          planeMarker.setIcon(icon);
+        } else {
+          planeMarker = L.marker([lat, lon], { icon }).addTo(map);
+        }
+
+        if (centerMap) {
+          map.setView([lat, lon], 9);
+        }
+
+        infoCard.classList.add('visible');
+        detailsGrid.style.display = 'grid';
+        messageBox.style.display = 'none';
+        statusBadge.classList.remove('error');
+        statusBadge.textContent = ac.alt_baro === 'ground' ? 'Au sol' : 'En vol';
+
+        regTitle.textContent = cleanReg;
+        document.getElementById('valFlight').textContent = (ac.flight || '-').trim();
+        document.getElementById('valType').textContent = ac.t || '-';
+        document.getElementById('valAlt').textContent = ac.alt_baro === 'ground' ? 'Au sol' : `${altFt} ft (${altM} m)`;
+        document.getElementById('valSpeed').textContent = `${speedKmh} km/h (${Math.round(speedKts)} kt)`;
+        document.getElementById('valHeading').textContent = `${Math.round(track)}°`;
+        document.getElementById('valCoords').textContent = `${lat.toFixed(3)}, ${lon.toFixed(3)}`;
+
+        const now = new Date();
+        lastUpdate.textContent = `Mis à jour à ${now.toLocaleTimeString('fr-FR')} (auto 15 s)`;
+      } catch (err) {
+        showError(cleanReg, "Impossible de contacter le service de suivi. Vérifie ta connexion Internet.");
+      }
+    }
+
+    function startTracking() {
+      const reg = regInput.value.trim().toUpperCase();
+      if (!reg) return;
+      currentReg = reg;
+      if (refreshTimer) clearInterval(refreshTimer);
+      fetchAircraft(currentReg, true);
+      refreshTimer = setInterval(() => fetchAircraft(currentReg, false), 15000);
+    }
+
+    searchBtn.addEventListener('click', startTracking);
+    regInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') startTracking();
+    });
+  </script>
+</body>
+</html>

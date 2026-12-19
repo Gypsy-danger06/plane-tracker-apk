@@ -136,7 +136,7 @@ public class PrefsBridgePlugin extends Plugin {
               with open(main_activity_path, "r", encoding="utf-8") as f:
                   ma = f.read()
               if "PrefsBridgePlugin.class" not in ma:
-                  if "import android.os.Bundle;" in ma and "registerPlugin(PrefsBridgePlugin.class);" not in ma:
+                  if "super.onCreate(savedInstanceState);" in ma and "registerPlugin(PrefsBridgePlugin.class);" not in ma:
                       ma = ma.replace(
                           "super.onCreate(savedInstanceState);",
                           "super.onCreate(savedInstanceState);\n    registerPlugin(PrefsBridgePlugin.class);",
